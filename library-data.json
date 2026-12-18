@@ -1,5 +1,25 @@
 [
   {
+    "id": 100,
+    "title": "Continuidade Relacional: Sincronização, fluxo e a emergência da ordem social",
+    "subtitle": "Clara Pelaez Alvarez (2026)",
+    "description": "Obra que fundamenta o Ciclo de Sincronia Organizacional, unindo ciência das redes, filosofia do fluxo e dinâmica relacional aplicada às organizações como sistemas vivos.",
+    "download_url": "https://zenodo.org/records/23377412",
+    "icon": "fa-book-open",
+    "featured": true,
+    "link_label": "Acessar livro (Acesso Aberto)"
+  },
+  {
+    "id": 101,
+    "title": "Relational Continuity: Synchronization, flow and the emergence of social order",
+    "subtitle": "Clara Pelaez Alvarez (2026) — English edition",
+    "description": "English edition of the book that underpins the Organizational Synchrony Cycle, bringing together network science, the philosophy of flow and relational dynamics applied to organizations as living systems.",
+    "download_url": "https://zenodo.org/records/23381092",
+    "icon": "fa-book-open",
+    "featured": true,
+    "link_label": "Access book (Open Access)"
+  },
+  {
     "id": 1,
     "title": "Social entanglement",
     "subtitle": "Ciência das Redes",
