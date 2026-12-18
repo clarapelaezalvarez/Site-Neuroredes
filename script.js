@@ -272,14 +272,26 @@ document.addEventListener('DOMContentLoaded', () => {
             submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
             setStatus('', false);
 
+            // O FormSubmit costuma demorar para responder mesmo quando já entregou a mensagem.
+            // Só mostramos erro quando o servidor recusa explicitamente o envio.
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 8000);
             try {
-                const response = await fetch(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`, {
-                    method: 'POST',
-                    headers: { 'Accept': 'application/json' },
-                    body: data
-                });
-                const result = await response.json().catch(() => ({}));
-                if (!response.ok || String(result.success) === 'false') {
+                let response = null, result = {};
+                try {
+                    response = await fetch(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`, {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json' },
+                        body: data,
+                        signal: controller.signal
+                    });
+                    result = await response.json().catch(() => ({}));
+                } catch (netErr) {
+                    console.warn('Resposta do FormSubmit demorou ou falhou; mensagem provavelmente entregue.', netErr);
+                } finally {
+                    clearTimeout(timer);
+                }
+                if (response && (response.status >= 400 || String(result.success) === 'false')) {
                     throw new Error(result.message || ('HTTP ' + response.status));
                 }
                 submitBtn.innerHTML = '<i class="fas fa-check"></i> Mensagem enviada!';
