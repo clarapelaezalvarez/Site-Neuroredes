@@ -2491,3 +2491,53 @@ iframe[class*="translate"] {
 .reader-body tr:nth-child(even), .reader-content-body tr:nth-child(even) {
     background-color: var(--bg-sec);
 }
+
+/* ==========================================================================
+   Home v2 — Ciclo de Sincronia, Sobre e utilitários
+   ========================================================================== */
+.hero-eyebrow {
+    display: inline-block;
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+    background-color: var(--color-primary-light);
+    border: 1px solid rgba(44, 93, 164, 0.15);
+    border-radius: 999px;
+    padding: 0.45rem 1rem;
+    margin-bottom: 1.5rem;
+}
+.ona-step-sub {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-secondary);
+    margin: 0.15rem 0 0.4rem;
+}
+.about-box {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2.5rem;
+    align-items: start;
+}
+.about-icon {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: #fff;
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+}
+.about-text p { margin-bottom: 1rem; color: var(--text-secondary); }
+.about-text .btn { margin-top: 0.5rem; }
+@media (max-width: 768px) {
+    .about-box { grid-template-columns: 1fr; gap: 1.5rem; }
+}
+.form-status { margin-top: 1rem; font-size: 0.9rem; min-height: 1.2em; }
+.form-status a { text-decoration: underline; }
+.honeypot { position: absolute !important; left: -9999px !important; }
