@@ -230,35 +230,78 @@ document.addEventListener('DOMContentLoaded', () => {
         animate();
     }
 
-    // 5. Contact Form Handler (Simulated Submit with Elegance)
+    // 5. Contact Form Handler (envio real via FormSubmit + validação + fallback por e-mail)
+    const CONTACT_EMAIL = 'contato@neuroredes.com.br';
     const contactForm = document.getElementById('contact-form');
     if (contactForm) {
-        contactForm.addEventListener('submit', (e) => {
+        contactForm.setAttribute('novalidate', '');
+        const statusEl = document.getElementById('contact-form-status');
+        const setStatus = (html, isError) => {
+            if (!statusEl) return;
+            statusEl.innerHTML = html;
+            statusEl.style.color = isError ? 'var(--error, #DC2626)' : 'var(--success, #059669)';
+        };
+        const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+        contactForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            
             const submitBtn = contactForm.querySelector('button[type="submit"]');
             const originalText = submitBtn.innerHTML;
-            
-            // Button loading state
+            const data = new FormData(contactForm);
+
+            // Honeypot anti-spam
+            if (data.get('_honey')) return;
+
+            // Validação dos campos
+            const emailInput = contactForm.querySelector('[name="email"]');
+            const email = String(data.get('email') || '');
+            const missing = ['nome', 'email', 'empresa', 'mensagem'].filter(f => !String(data.get(f) || '').trim());
+            if (missing.length) {
+                setStatus('Por favor, preencha todos os campos.', true);
+                const first = contactForm.querySelector(`[name="${missing[0]}"]`);
+                if (first) first.focus();
+                return;
+            }
+            if (!EMAIL_RE.test(email)) {
+                setStatus('E-mail incorreto. Verifique o endereço informado (sem espaços).', true);
+                if (emailInput) emailInput.focus();
+                return;
+            }
+
             submitBtn.disabled = true;
             submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
-            
-            // Simulate API request
-            setTimeout(() => {
-                // Success message or toast
-                submitBtn.innerHTML = '<i class="fas fa-check"></i> Mensagem Enviada!';
-                submitBtn.style.background = 'linear-gradient(135deg, #10B981, #059669)'; // emerald
-                
-                // Reset form
+            setStatus('', false);
+
+            try {
+                const response = await fetch(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`, {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json' },
+                    body: data
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || String(result.success) === 'false') {
+                    throw new Error(result.message || ('HTTP ' + response.status));
+                }
+                submitBtn.innerHTML = '<i class="fas fa-check"></i> Mensagem enviada!';
+                submitBtn.style.background = 'linear-gradient(135deg, #10B981, #059669)';
+                setStatus('Obrigado! Responderemos em breve.', false);
                 contactForm.reset();
-                
-                // Restore button after delay
                 setTimeout(() => {
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = originalText;
-                    submitBtn.style.background = ''; // reset to CSS default
-                }, 3000);
-            }, 1500);
+                    submitBtn.style.background = '';
+                }, 4000);
+            } catch (err) {
+                console.error('Falha no envio do formulário:', err);
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+                const subject = encodeURIComponent('Contato pelo site - ' + (data.get('empresa') || ''));
+                const body = encodeURIComponent(
+                    `Nome: ${data.get('nome') || ''}\nE-mail: ${data.get('email') || ''}\nEmpresa: ${data.get('empresa') || ''}\n\n${data.get('mensagem') || ''}`
+                );
+                const mailto = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+                setStatus(`Não foi possível enviar agora. <a href="${mailto}">Clique aqui para enviar por e-mail</a> ou escreva para <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.`, true);
+            }
         });
     }
 
