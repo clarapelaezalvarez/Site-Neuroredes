@@ -181,8 +181,21 @@ img {
     height: 70px;
 }
 
+/* Logo com tamanho fixo em todas as páginas (sem encolher ao rolar nem espremer) */
 .header.scrolled .logo img {
-    height: 48px;
+    height: 58px;
+}
+
+.header .logo {
+    flex-shrink: 0;
+}
+
+.header .logo img {
+    height: 58px !important;
+    width: auto !important;
+    max-width: none !important;
+    flex-shrink: 0;
+    object-fit: contain;
 }
 
 .nav-container {
